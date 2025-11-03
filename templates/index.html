@@ -1,0 +1,1523 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>我的智能日记</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <style>
+      /* === 赛博朋克仪表盘 v2.0 - 自适应暗色模式 === */
+
+      /* 1. 定义亮色模式下的颜色变量 */
+      :root {
+        --bg-color: #e8e8e8;
+        --card-bg: #ffffff;
+        --text-color: #000000;
+        --border-color: #000000;
+        --secondary-text-color: #6c757d;
+        --accent-color: #00ff00;
+        --accent-text-color: #000000;
+      }
+
+      /* 2. 定义暗色模式下的颜色变量 */
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg-color: #000000;
+          --card-bg: #1c1c1e;
+          --text-color: #e0e0e0; /* 使用更亮的文字颜色以确保可读性 */
+          --border-color: #444;
+          --secondary-text-color: #8e8e93;
+          --accent-color: #00ff00;
+          --accent-text-color: #000000;
+        }
+        
+        /* 暗色模式下自动反转关闭按钮 */
+        .btn-close {
+          filter: invert(1);
+        }
+        
+        /* === 暗色模式 核心文本颜色 强制覆盖 === */
+        
+        /* 1. 强制 body 和所有段落使用亮色 */
+        body, p, div, span {
+          color: var(--text-color) !important;
+        }
+        
+        /* 2. 强制所有链接（包括选项卡）使用亮色 */
+        a, .nav-link {
+          color: var(--secondary-text-color) !important;
+        }
+        .nav-link.active {
+          color: var(--text-color) !important;
+        }
+        
+        /* 3. 强制 flatpickr 日历的核心文本使用亮色 */
+        .flatpickr-calendar .flatpickr-month,
+        .flatpickr-calendar .flatpickr-weekday,
+        .flatpickr-calendar .flatpickr-day {
+          color: var(--text-color) !important;
+        }
+        .flatpickr-calendar .numInput {
+          color: var(--text-color) !important;
+          background: transparent !important;
+        }
+        
+        /* 4. 确保收入和支出颜色在暗色下更亮 */
+        [style*="color: #1a7f37"] { /* 收入 */
+          color: #28a745 !important; /* 一个更亮的绿色 */
+        }
+        [style*="color: #d11a2a"] { /* 支出 */
+          color: #dc3545 !important; /* 一个更亮的红色 */
+        }
+      }
+      
+      /* 3. 使用变量来定义全局样式 */
+      body { 
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; 
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        padding: 2rem;
+        transition: background-color 0.3s ease, color 0.3s ease; /* 平滑过渡效果 */
+      }
+
+      /* 4. 使用变量来定义组件样式 */
+      .card {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 0; /* 硬朗直角 */
+        box-shadow: none;
+        transition: background-color 0.3s ease, border-color 0.3s ease;
+      }
+      .card-header, .modal-header, .modal-footer {
+        background-color: transparent;
+        border-bottom: 1px solid var(--border-color);
+        border-top: 1px solid var(--border-color);
+        color: var(--text-color);
+        border-radius: 0 !important;
+      }
+      .modal-content {
+        background-color: var(--card-bg);
+        color: var(--text-color);
+        border-radius: 0; /* 硬朗直角 */
+        border: 1px solid var(--border-color);
+      }
+      .text-muted {
+        color: var(--secondary-text-color) !important;
+      }
+      
+      /* 5. 使用变量定义按钮和表单风格 */
+      .btn-primary {
+        background-color: var(--accent-color);
+        border: 1px solid var(--accent-color);
+        color: var(--accent-text-color);
+        border-radius: 0; /* 硬朗直角 */
+        font-weight: bold;
+        transition: all 0.3s ease;
+      }
+      .btn-primary:hover {
+        background-color: var(--card-bg);
+        border-color: var(--accent-color);
+        color: var(--accent-color);
+      }
+      .btn-outline-secondary {
+        border: 1px solid var(--border-color);
+        border-radius: 0; /* 硬朗直角 */
+        color: var(--text-color);
+        background-color: transparent;
+        transition: all 0.3s ease;
+      }
+      .btn-outline-secondary:hover {
+        background-color: var(--border-color);
+        color: var(--card-bg);
+      }
+      .btn-outline-primary {
+        border: 1px solid var(--border-color);
+        border-radius: 0; /* 硬朗直角 */
+        color: var(--text-color);
+        background-color: transparent;
+        transition: all 0.3s ease;
+      }
+      .btn-outline-primary:hover {
+        background-color: var(--border-color);
+        color: var(--card-bg);
+      }
+      .btn-secondary {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        color: var(--text-color);
+        border-radius: 0; /* 硬朗直角 */
+        transition: all 0.3s ease;
+      }
+      .btn-secondary:hover {
+        background-color: var(--border-color);
+        color: var(--card-bg);
+      }
+      .btn-danger {
+        background-color: #ff0000;
+        border: 1px solid var(--border-color);
+        color: var(--accent-text-color);
+        border-radius: 0; /* 硬朗直角 */
+        font-weight: bold;
+        transition: all 0.3s ease;
+      }
+      .btn-danger:hover {
+        background-color: var(--card-bg);
+        color: #ff0000;
+        border-color: #ff0000;
+      }
+      
+      .nav-tabs {
+        border-bottom: 1px solid var(--border-color);
+      }
+      .nav-tabs .nav-link {
+        border: 1px solid transparent;
+        border-radius: 0;
+        color: var(--secondary-text-color);
+        transition: all 0.3s ease;
+      }
+      .nav-tabs .nav-link.active {
+        background-color: var(--card-bg);
+        border-color: var(--border-color) var(--border-color) var(--card-bg);
+        color: var(--text-color);
+        font-weight: bold;
+      }
+      .nav-tabs .nav-link:hover {
+        border-color: var(--border-color);
+        color: var(--text-color);
+      }
+      
+      .form-control, .form-select {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        color: var(--text-color);
+        border-radius: 0; /* 硬朗直角 */
+        transition: all 0.3s ease;
+      }
+      .form-control:focus, .form-select:focus {
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 2px rgba(0, 255, 0, 0.25);
+        background-color: var(--card-bg);
+        color: var(--text-color);
+      }
+      
+      .btn-icon {
+        background: transparent;
+        border: none;
+        color: var(--secondary-text-color);
+        padding: 4px 8px;
+        transition: all 0.3s ease;
+      }
+      .btn-icon:hover {
+        color: var(--accent-color);
+        background: none;
+      }
+      
+      /* 6. 容器和区块样式 */
+      .container {
+        border: 1px solid var(--border-color);
+        padding: 2rem;
+        background-color: var(--card-bg);
+        margin-bottom: 2rem;
+        border-radius: 0; /* 硬朗直角 */
+        transition: background-color 0.3s ease, border-color 0.3s ease;
+      }
+      .records-section {
+        border: 1px solid var(--border-color);
+        padding: 1.5rem;
+        background-color: var(--card-bg);
+        margin-top: 2rem;
+        border-radius: 0; /* 硬朗直角 */
+        transition: background-color 0.3s ease, border-color 0.3s ease;
+      }
+      .advanced-summaries-section {
+        border: 1px solid var(--border-color);
+        padding: 1.5rem;
+        background-color: var(--card-bg);
+        margin-top: 2rem;
+        border-radius: 0; /* 硬朗直角 */
+        transition: background-color 0.3s ease, border-color 0.3s ease;
+      }
+      
+      /* 7. 批量操作栏和警告框 */
+      #bulk-actions {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 0; /* 硬朗直角 */
+      }
+      .alert-warning {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        color: var(--text-color);
+        border-radius: 0; /* 硬朗直角 */
+      }
+      
+      /* 8. Flatpickr 日历风格 */
+      .flatpickr-calendar {
+        border: 1px solid var(--border-color) !important;
+        border-radius: 0 !important; /* 硬朗直角 */
+        box-shadow: none !important;
+        background-color: var(--card-bg) !important;
+      }
+      .flatpickr-calendar .flatpickr-day {
+        color: var(--text-color) !important;
+      }
+      .flatpickr-calendar .flatpickr-day:hover {
+        background-color: var(--accent-color) !important;
+        color: var(--accent-text-color) !important;
+      }
+      .flatpickr-calendar .flatpickr-day.selected {
+        background-color: var(--accent-color) !important;
+        color: var(--accent-text-color) !important;
+      }
+      
+      /* 9. Popover 风格 */
+      .popover.flatpickr-popover {
+        background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .popover.flatpickr-popover .popover-arrow::before,
+      .popover.flatpickr-popover .popover-arrow::after {
+        display: none !important;
+      }
+      .popover.flatpickr-popover .popover-body {
+        padding: 0 !important;
+      }
+      
+      /* 10. 选项卡中的一键生成按钮对齐 */
+      .nav-tabs .nav-item.ms-auto {
+        display: flex;
+        align-items: center;
+      }
+      .nav-tabs .nav-item.ms-auto .btn {
+        margin-top: 0;
+        margin-bottom: 0;
+      }
+      
+      /* === 响应式设计：手机版专属样式 === */
+      @media (max-width: 768px) {
+        /* 1. 减小全局边距，优化空间 */
+        body {
+          padding: 1rem;
+          -webkit-text-size-adjust: 100%; /* 防止iOS上字体自动放大 */
+        }
+        
+        /* 2. 调整主输入区域，使其更紧凑 */
+        .main-input-area .row {
+          flex-direction: column; /* 让金额和类型垂直排列 */
+        }
+        .main-input-area .col-sm-4, .main-input-area .col-sm-8 {
+          width: 100%; /* 占据全部宽度 */
+        }
+        
+        /* 3. 让所有按钮组垂直排列，更适合单手操作 */
+        .btn-group, .btn-group-vertical {
+          flex-direction: column;
+          width: 100%;
+        }
+        .btn-group > .btn {
+          width: 100%;
+          margin-bottom: 0.5rem; /* 按钮之间增加垂直间距 */
+          border-radius: 0 !important; /* 保持硬朗直角 */
+        }
+        
+        /* 4. 优化每日卡片和选项卡的显示 */
+        .nav-tabs {
+          flex-wrap: wrap; /* 允许选项卡换行 */
+        }
+        .nav-tabs .nav-item {
+          margin-top: 0.25rem;
+        }
+        .nav-tabs .nav-item.ms-auto {
+          width: 100%;
+          margin-top: 0.5rem;
+        }
+        
+        /* 5. 调整字体大小 */
+        h1 { 
+          font-size: 1.8rem; 
+        }
+        h2 { 
+          font-size: 1.4rem; 
+        }
+        .card-body, .form-control { 
+          font-size: 0.95rem; 
+        }
+        
+        /* 6. 强制flatpickr以更适合移动端的方式显示 */
+        .flatpickr-calendar {
+          width: 90vw !important;
+          max-width: 90vw !important;
+          left: 50% !important;
+          transform: translateX(-50%) !important;
+        }
+        
+        /* 7. 优化容器和区块的内边距 */
+        .container {
+          padding: 1rem;
+          margin-bottom: 1rem;
+        }
+        .records-section, .advanced-summaries-section {
+          padding: 1rem;
+          margin-top: 1rem;
+        }
+        
+        /* 8. 优化卡片显示 */
+        .card {
+          margin-bottom: 1rem;
+        }
+        .card-body {
+          padding: 1rem;
+        }
+        
+        /* 9. 优化模态框显示 */
+        .modal-dialog {
+          margin: 0.5rem;
+          max-width: calc(100% - 1rem);
+        }
+        .modal-content {
+          border-radius: 0; /* 保持硬朗直角 */
+        }
+        
+        /* 10. 优化表格显示（如果有） */
+        table {
+          font-size: 0.9rem;
+        }
+        table th, table td {
+          padding: 0.5rem;
+        }
+        
+        /* 11. 优化批量操作栏 */
+        #bulk-actions {
+          padding: 0.75rem;
+          flex-direction: column;
+        }
+        #bulk-actions .btn {
+          width: 100%;
+          margin-bottom: 0.5rem;
+        }
+        
+        /* 12. 优化输入组 */
+        .input-group {
+          flex-direction: column;
+        }
+        .input-group > .form-control,
+        .input-group > .form-select,
+        .input-group > .btn {
+          width: 100%;
+          margin-bottom: 0.5rem;
+        }
+        .input-group > .btn:last-child {
+          margin-bottom: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container my-4">
+      <h1 class="mb-3">我的智能日记</h1>
+      <h2 class="h4 mb-3">今天有什么新鲜事？</h2>
+      <form action="/" method="post" class="mb-4">
+        <div class="mb-3">
+          <textarea class="form-control" name="content" rows="5" placeholder="写下你的想法..."></textarea>
+        </div>
+        <div class="row g-3 align-items-center mb-3">
+          <div class="col-sm-4">
+            <label for="amount" class="form-label">金额</label>
+            <input id="amount" type="number" name="amount" step="0.01" placeholder="例如 12.34" class="form-control" />
+          </div>
+          <div class="col-sm-8">
+            <label class="form-label d-block">类型</label>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" name="transaction_type" id="typeExpense" value="支出" checked>
+              <label class="form-check-label" for="typeExpense">支出</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" name="transaction_type" id="typeIncome" value="收入">
+              <label class="form-check-label" for="typeIncome">收入</label>
+            </div>
+          </div>
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary">记录下来</button>
+        </div>
+      </form>
+
+      <form action="/" method="get" class="mb-4">
+        <div class="row g-2 align-items-center">
+          <div class="col-sm-8 col-md-6">
+            <input type="text" name="search" class="form-control" placeholder="输入关键词搜索" value="{{ request.args.get('search', '') }}" />
+          </div>
+          <div class="col-auto">
+            <button type="submit" class="btn btn-outline-secondary">搜索</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="records-section">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h4 mb-0">我的记录</h2>
+          <div class="btn-group">
+            <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#summaryModal">自定义时段总结...</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#exportModal">导出...</button>
+          </div>
+        </div>
+        
+        <!-- 批量操作栏 -->
+        <div id="bulk-actions" class="mb-3 p-3" style="display: none;">
+          <div class="d-flex align-items-center">
+            <span class="me-3">已选择 <span id="selected-count">0</span> 项</span>
+            <button id="bulk-delete-btn" class="btn btn-danger btn-sm">批量删除</button>
+          </div>
+        </div>
+        
+        <div>
+      <!-- 调试：验证总结数据是否传递（开发时可以取消注释查看） -->
+      <!--
+      {% if daily_summaries %}
+        <div class="alert alert-info mb-3">
+          <strong>调试信息：</strong>已加载 {{ daily_summaries|length }} 天的总结数据
+          <details class="mt-2">
+            <summary>查看详细数据</summary>
+            <pre class="mt-2" style="font-size: 0.85em; max-height: 300px; overflow: auto;">
+{% for day, summaries in daily_summaries.items() %}
+日期: {{ day }}
+  总结数量: {{ summaries|length }}
+  {% for summary in summaries %}
+    - ID: {{ summary.id }}, 模板ID: {{ summary.template_id }}, 过期: {{ summary.is_outdated }}
+      内容预览: {{ summary.summary_content[:100] }}...
+  {% endfor %}
+{% endfor %}
+            </pre>
+          </details>
+        </div>
+      {% else %}
+        <div class="alert alert-warning mb-3">
+          <strong>警告：</strong>daily_summaries 为空，没有查询到总结数据
+        </div>
+      {% endif %}
+      -->
+      
+      {% if grouped_notes %}
+        {% for day, day_notes in grouped_notes.items() %}
+          <div class="card mb-3" data-day="{{ day }}">
+            <div class="card-header">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">{{ day }}</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <!-- Bootstrap Tabs 导航 -->
+              <ul class="nav nav-tabs mb-3" role="tablist">
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link active" id="notes-tab-{{ day }}" data-bs-toggle="tab" data-bs-target="#notes-panel-{{ day }}" type="button" role="tab">原始记录</button>
+                </li>
+                {% for template in templates %}
+                  <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="summary-tab-{{ day }}-{{ template.id }}" data-bs-toggle="tab" data-bs-target="#summary-panel-{{ day }}-{{ template.id }}" type="button" role="tab">{{ template.name }}</button>
+                  </li>
+                {% endfor %}
+                <li class="nav-item ms-auto" role="presentation">
+                  <button type="button" class="btn btn-primary btn-sm ms-2 js-generate-all-btn" id="generate-all-{{ day }}" data-day="{{ day }}">
+                    <i class="bi bi-magic"></i> 一键生成
+                  </button>
+                </li>
+              </ul>
+              
+              <!-- Tabs 内容面板 -->
+              <div class="tab-content">
+                <!-- 原始记录面板 -->
+                <div class="tab-pane fade show active" id="notes-panel-{{ day }}" role="tabpanel">
+                  {% if day_notes %}
+                    {% for note in day_notes %}
+                      <div class="mb-3 d-flex align-items-start" data-note-id="{{ note.id }}">
+                        <div class="me-3 mt-1">
+                          <input type="checkbox" class="note-checkbox" value="{{ note.id }}">
+                        </div>
+                        <div class="flex-grow-1">
+                          <div class="d-flex align-items-center mb-1">
+                            <div class="editable d-inline-block" data-note-id="{{ note.id }}" data-field="content" data-original-value="{{ note.content }}" style="cursor: pointer; min-width: 200px;">{{ note.content }}</div>
+                            {% if note.created_at %}
+                              <span class="text-muted ms-2" style="font-size: 0.85em;">{{ note.created_at.strftime('%H:%M') }}</span>
+                              <button type="button" class="btn-icon ms-1 js-time-popover-trigger" data-note-id="{{ note.id }}" data-current-time="{{ note.created_at.strftime('%Y-%m-%dT%H:%M') }}"><i class="bi bi-calendar-event"></i></button>
+                            {% endif %}
+                          </div>
+                          {% if note.tags and note.tags|length > 0 %}
+                            <div class="text-muted" style="font-size: 0.9em;">标签：{{ note.tags }}</div>
+                          {% else %}
+                            <small class="text-muted">标签生成中...</small>
+                          {% endif %}
+                          {% if note.amount is not none %}
+                            {% if note.transaction_type == '收入' %}
+                              <div class="editable" data-note-id="{{ note.id }}" data-field="amount" data-original-value="{{ note.amount }}" style="color: #1a7f37; font-weight: 600; cursor: pointer;">+ ￥{{ '%.2f' % note.amount }}</div>
+                            {% elif note.transaction_type == '支出' %}
+                              <div class="editable" data-note-id="{{ note.id }}" data-field="amount" data-original-value="{{ note.amount }}" style="color: #d11a2a; font-weight: 600; cursor: pointer;">- ￥{{ '%.2f' % note.amount }}</div>
+                            {% else %}
+                              <div class="editable" data-note-id="{{ note.id }}" data-field="amount" data-original-value="{{ note.amount }}" style="cursor: pointer;">￥{{ '%.2f' % note.amount }}</div>
+                            {% endif %}
+                          {% endif %}
+                          {% if note.calories and note.calories > 0 %}
+                            <div style="color: #ff6b35; font-size: 0.9em; margin-top: 4px;"><i class="bi bi-fire"></i> {{ note.calories }} 大卡</div>
+                          {% endif %}
+                        </div>
+                        <div class="ms-3">
+                          <form method="POST" action="/delete/{{ note.id }}" style="display: inline;" onsubmit="return confirm('确定要删除吗？');">
+                            <button type="submit" class="btn-icon"><i class="bi bi-trash"></i></button>
+                          </form>
+                        </div>
+                      </div>
+                    {% endfor %}
+                  {% else %}
+                    <p class="text-muted">暂无记录</p>
+                  {% endif %}
+                </div>
+                
+                <!-- ==================== 最终的、决定性的总结面板渲染逻辑 ==================== -->
+                {% for template in templates %}
+                  <div class="tab-pane fade" id="summary-panel-{{ day }}-{{ template.id }}" role="tabpanel">
+
+                    {# 从我们全新的 summaries_map 中，精准地取出当天、当前模板的总结 #}
+                    {% set summary = summaries_map.get(day, {}).get(template.id) %}
+
+                    {% if summary %}
+                      {# 如果成功取到了总结 #}
+                      {% if summary.is_outdated %}
+                        <div class="alert alert-warning">注意：原始记录已更新，总结可能已过期。</div>
+                      {% endif %}
+                      <div style="white-space: pre-wrap;">{{ summary.summary_content }}</div>
+                      <div class="mt-3">
+                        <form action="/generate-summary" method="POST">
+                          <input type="hidden" name="template_id" value="{{ template.id }}">
+                          <input type="hidden" name="start_date_str" value="{{ day }}">
+                          <input type="hidden" name="end_date_str" value="{{ day }}">
+                          <input type="hidden" name="summary_type" value="daily">
+                          <button type="submit" class="btn btn-secondary">重新生成</button>
+                        </form>
+                      </div>
+                    {% else %}
+                      {# 如果没取到，说明还没生成 #}
+                      <div class="text-center py-4">
+                        <form action="/generate-summary" method="POST">
+                          <input type="hidden" name="template_id" value="{{ template.id }}">
+                          <input type="hidden" name="start_date_str" value="{{ day }}">
+                          <input type="hidden" name="end_date_str" value="{{ day }}">
+                          <input type="hidden" name="summary_type" value="daily">
+                          <button type="submit" class="btn btn-primary">点击生成</button>
+                        </form>
+                      </div>
+                    {% endif %}
+
+                  </div>
+                {% endfor %}
+                <!-- ======================================================================== -->
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p>暂无记录</p>
+      {% endif %}
+        </div>
+      </div>
+
+      <!-- 高级总结历史记录区域 -->
+      <div class="advanced-summaries-section">
+        <div class="d-flex align-items-center mb-3">
+          <h2 class="h4 mb-0">高级总结报告</h2>
+        </div>
+        
+        <div id="advanced-summaries-container">
+          {% if advanced_summaries %}
+            {% for summary in advanced_summaries %}
+              {# 根据 template_id 查找模板名称 #}
+              {% set template = templates|selectattr('id', 'equalto', summary.template_id)|first %}
+              {% set template_name = template.name if template else '未知模板' %}
+              {# 高级总结使用 start_date 和 end_date，而不是 summary_date #}
+              {% if summary.start_date and summary.end_date %}
+                {% if summary.start_date == summary.end_date %}
+                  {% set summary_date_str = summary.start_date.strftime('%Y-%m-%d') %}
+                {% else %}
+                  {% set summary_date_str = summary.start_date.strftime('%Y-%m-%d') ~ ' 至 ' ~ summary.end_date.strftime('%Y-%m-%d') %}
+                {% endif %}
+              {% else %}
+                {% set summary_date_str = '' %}
+              {% endif %}
+              {% set collapse_id = 'collapse-summary-' ~ summary.id %}
+              
+              {# 创建带有折叠功能和删除按钮的卡片结构（移除复选框） #}
+              <div class="card mb-3" data-summary-id="{{ summary.id }}">
+                <div class="card-header">
+                  <div class="d-flex align-items-center">
+                    {# 折叠按钮和标题 #}
+                    <button class="btn btn-link text-decoration-none p-0 me-2" type="button" data-bs-toggle="collapse" data-bs-target="#{{ collapse_id }}" aria-expanded="true" aria-controls="{{ collapse_id }}">
+                      <i class="bi bi-chevron-down"></i>
+                    </button>
+                    
+                    <div class="flex-grow-1">
+                      <strong>{{ template_name }}</strong> <span class="text-muted">{{ summary_date_str }}</span>
+                    </div>
+                    
+                    {# 删除按钮 #}
+                    <form action="/delete-summary" method="POST" onsubmit="return confirm('确定要删除此总结吗？');" class="d-inline ms-2">
+                      <input type="hidden" name="ids" value="{{ summary.id }}">
+                      <button type="submit" class="btn-icon" title="删除此总结">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </form>
+                  </div>
+                </div>
+                <div class="collapse show" id="{{ collapse_id }}">
+                  <div class="card-body">
+                    <div class="card-text" style="white-space: pre-wrap;">{{ summary.summary_content }}</div>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <script>
+      
+      document.addEventListener('DOMContentLoaded', function() {
+        // 通用内联编辑函数
+        function initInlineEdit(element) {
+          element.addEventListener('click', function() {
+            const noteId = this.getAttribute('data-note-id');
+            const field = this.getAttribute('data-field');
+            const originalValue = this.getAttribute('data-original-value') || '';
+            const originalText = this.textContent;
+            const originalStyle = this.getAttribute('style') || '';
+            
+            // 隐藏原始元素
+            this.style.display = 'none';
+            this.setAttribute('data-original-text', originalText);
+            this.setAttribute('data-original-style', originalStyle);
+            
+            // 根据字段类型创建不同的输入框
+            let input;
+            if (field === 'amount') {
+              input = document.createElement('input');
+              input.type = 'number';
+              input.step = '0.01';
+              input.value = originalValue;
+              input.className = 'form-control form-control-sm d-inline-block';
+              input.style.width = '120px';
+            } else if (field === 'content') {
+              input = document.createElement('textarea');
+              input.value = originalValue;
+              input.className = 'form-control form-control-sm d-inline-block';
+              input.style.width = '100%';
+              input.style.minHeight = '60px';
+              input.rows = 3;
+            } else {
+              input = document.createElement('input');
+              input.type = 'text';
+              input.value = originalValue;
+              input.className = 'form-control form-control-sm d-inline-block';
+              input.style.width = '200px';
+            }
+            
+            // 插入到原始元素的位置
+            this.parentNode.insertBefore(input, this.nextSibling);
+            input.focus();
+            if (input.tagName.toLowerCase() !== 'textarea') {
+              input.select();
+            }
+            
+            // 保存函数 - 使用表单提交
+            const saveValue = function() {
+              const newValue = input.value.trim();
+              const noteId = element.getAttribute('data-note-id');
+              const field = element.getAttribute('data-field');
+              
+              // 创建表单并提交
+              const form = document.createElement('form');
+              form.method = 'POST';
+              form.action = `/inline-update/${noteId}`;
+              
+              const fieldInput = document.createElement('input');
+              fieldInput.type = 'hidden';
+              fieldInput.name = 'field';
+              fieldInput.value = field;
+              
+              const valueInput = document.createElement('input');
+              valueInput.type = 'hidden';
+              valueInput.name = 'value';
+              valueInput.value = newValue;
+              
+              form.appendChild(fieldInput);
+              form.appendChild(valueInput);
+              document.body.appendChild(form);
+              form.submit();
+            };
+            
+            // 监听失去焦点事件
+            input.addEventListener('blur', saveValue);
+            
+            // 监听键盘事件
+            input.addEventListener('keydown', function(e) {
+              if (e.key === 'Enter' && field !== 'content') {
+                e.preventDefault();
+                saveValue();
+              } else if (e.key === 'Enter' && field === 'content' && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                saveValue();
+              } else if (e.key === 'Escape') {
+                // 取消编辑
+                element.style.display = '';
+                input.remove();
+              }
+            });
+          });
+        }
+        
+        // 初始化所有可编辑元素
+        const editableElements = document.querySelectorAll('.editable');
+        editableElements.forEach(initInlineEdit);
+        
+        // 批量操作相关逻辑
+        const bulkActionsBar = document.getElementById('bulk-actions');
+        const selectedCountSpan = document.getElementById('selected-count');
+        const bulkDeleteBtn = document.getElementById('bulk-delete-btn');
+        const checkboxes = document.querySelectorAll('.note-checkbox');
+        
+        // 更新批量操作栏显示状态
+        function updateBulkActionsBar() {
+          const checkedBoxes = document.querySelectorAll('.note-checkbox:checked');
+          const count = checkedBoxes.length;
+          
+          if (count > 0) {
+            bulkActionsBar.style.display = 'block';
+            selectedCountSpan.textContent = count;
+          } else {
+            bulkActionsBar.style.display = 'none';
+          }
+        }
+        
+        // 监听所有复选框的变化
+        checkboxes.forEach(function(checkbox) {
+          checkbox.addEventListener('change', updateBulkActionsBar);
+        });
+        
+        // 批量删除功能
+        bulkDeleteBtn.addEventListener('click', function() {
+          const checkedBoxes = document.querySelectorAll('.note-checkbox:checked');
+          const ids = Array.from(checkedBoxes).map(cb => parseInt(cb.value));
+          
+          if (ids.length === 0) {
+            alert('请先选择要删除的记录');
+            return;
+          }
+          
+          if (!confirm(`确定要删除选中的 ${ids.length} 条记录吗？`)) {
+            return;
+          }
+          
+          // 创建表单并提交
+          const form = document.createElement('form');
+          form.method = 'POST';
+          form.action = '/bulk-delete';
+          
+          ids.forEach(function(id) {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'ids';
+            input.value = id;
+            form.appendChild(input);
+          });
+          
+          document.body.appendChild(form);
+          form.submit();
+        });
+        
+        // 选项卡切换功能
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        tabButtons.forEach(function(button) {
+          button.addEventListener('click', function() {
+            const day = this.getAttribute('data-day');
+            const tab = this.getAttribute('data-tab');
+            
+            // 找到对应的卡片
+            const card = document.querySelector(`[data-day="${day}"]`);
+            if (!card) return;
+            
+            // 切换按钮状态
+            const allTabBtns = card.querySelectorAll('.tab-btn');
+            allTabBtns.forEach(btn => {
+              btn.classList.remove('active', 'btn-primary');
+              btn.classList.add('btn-outline-primary');
+            });
+            this.classList.add('active', 'btn-primary');
+            this.classList.remove('btn-outline-primary');
+            
+            // 切换面板显示
+            const summaryPanel = card.querySelector('.summary-panel');
+            const notesPanel = card.querySelector('.notes-panel');
+            
+            if (tab === 'summary') {
+              if (summaryPanel) summaryPanel.style.display = 'block';
+              if (notesPanel) notesPanel.style.display = 'none';
+            } else if (tab === 'notes') {
+              if (summaryPanel) summaryPanel.style.display = 'none';
+              if (notesPanel) notesPanel.style.display = 'block';
+            }
+          });
+        });
+        
+        // 初始化选项卡状态：根据是否有总结设置默认选中状态
+        const allCards = document.querySelectorAll('[data-day]');
+        allCards.forEach(function(card) {
+          const day = card.getAttribute('data-day');
+          const summaryPanel = card.querySelector('.summary-panel');
+          const summaryTab = card.querySelector('.summary-tab');
+          const notesTab = card.querySelector('.notes-tab');
+          
+          // 检查总结面板是否可见
+          const hasSummary = summaryPanel && summaryPanel.style.display !== 'none';
+          
+          if (hasSummary && summaryTab) {
+            summaryTab.classList.add('active', 'btn-primary');
+            summaryTab.classList.remove('btn-outline-primary');
+            if (notesTab) {
+              notesTab.classList.remove('active', 'btn-primary');
+              notesTab.classList.add('btn-outline-primary');
+            }
+          } else if (notesTab) {
+            notesTab.classList.add('active', 'btn-primary');
+            notesTab.classList.remove('btn-outline-primary');
+            if (summaryTab) {
+              summaryTab.classList.remove('active', 'btn-primary');
+              summaryTab.classList.add('btn-outline-primary');
+            }
+          }
+        });
+      });
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/zh.js"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/plugins/scrollPlugin.js"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/plugins/rangePlugin.js"></script>
+    <script>
+      // 时间校准 Popover 逻辑
+      let currentPopover = null;
+      
+      document.addEventListener('DOMContentLoaded', function() {
+        // 使用事件委托监听所有触发按钮
+        document.addEventListener('click', function(event) {
+          const trigger = event.target.closest('.js-time-popover-trigger');
+          if (!trigger) return;
+          
+          event.preventDefault();
+          
+          // 如果已有打开的 Popover，先销毁它
+          if (currentPopover) {
+            currentPopover.dispose();
+            currentPopover = null;
+          }
+          
+          // 从按钮获取数据
+          const noteId = trigger.getAttribute('data-note-id');
+          const currentTime = trigger.getAttribute('data-current-time');
+          
+          // 创建 Popover 内容 HTML 字符串
+          const popoverHtml = `<div class="flatpickr-container" data-note-id="${noteId}"></div>`;
+          
+          // 创建 Popover 实例
+          currentPopover = new bootstrap.Popover(trigger, {
+            content: popoverHtml,
+            html: true,
+            placement: 'top',
+            trigger: 'manual',
+            sanitize: false,
+            customClass: 'flatpickr-popover'
+          });
+          
+          // 显示 Popover
+          currentPopover.show();
+          
+          // 监听 Popover 完全显示后的事件
+          const shownHandler = function() {
+            const popoverElement = document.querySelector('.popover');
+            if (popoverElement) {
+              // 找到 flatpickr 容器并初始化内联日历
+              const flatpickrContainer = popoverElement.querySelector('.flatpickr-container');
+              if (flatpickrContainer) {
+                const fp = flatpickr(flatpickrContainer, {
+                  inline: true,
+                  enableTime: true,
+                  dateFormat: 'Y-m-d H:i',
+                  defaultDate: currentTime || new Date(),
+                  time_24hr: true,
+                  minuteIncrement: 1,
+                  locale: 'zh',
+                  monthSelectorType: 'dropdown',
+                  plugins: [new scrollPlugin()],
+                  onReady: function(selectedDates, dateStr, instance) {
+                    // 动态创建按钮区域（用 form 包裹）
+                    const footerDiv = document.createElement('div');
+                    footerDiv.className = 'popover-footer-buttons';
+                    footerDiv.innerHTML = `
+                      <form action="/update-time/${noteId}" method="POST">
+                        <input type="hidden" name="new_time" id="popover-new-time-${noteId}" value="">
+                        <button type="button" class="btn btn-sm btn-secondary js-popover-cancel">取消</button>
+                        <button type="button" class="btn btn-sm btn-secondary js-popover-now">此刻</button>
+                        <button type="submit" class="btn btn-sm btn-primary js-popover-save">保存</button>
+                      </form>
+                    `;
+                    
+                    // 将按钮区域添加到 flatpickr 日历容器的末尾
+                    instance.calendarContainer.appendChild(footerDiv);
+                    
+                  // 获取表单和隐藏输入框
+                    // 修正：确保在元素添加到DOM后正确获取
+                    const form = footerDiv.querySelector('form');
+                    const hiddenInput = footerDiv.querySelector(`#popover-new-time-${noteId}`);
+                    
+                    // 为表单绑定提交事件，在提交前更新隐藏输入框的值
+                    if (form && hiddenInput) {
+                      form.addEventListener('submit', function(e) {
+                        e.preventDefault(); // 阻止默认的表单提交，我们将手动提交
+                        const selectedDate = instance.selectedDates[0];
+                        if (selectedDate) {
+                          // 格式化为 Y-m-d H:i 格式
+                          const year = selectedDate.getFullYear();
+                          const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+                          const day = String(selectedDate.getDate()).padStart(2, '0');
+                          const hours = String(selectedDate.getHours()).padStart(2, '0');
+                          const minutes = String(selectedDate.getMinutes()).padStart(2, '0');
+                          const formattedDate = `${year}-${month}-${day} ${hours}:${minutes}`;
+                          
+                          // 更新隐藏输入框的值
+                          hiddenInput.value = formattedDate;
+                          
+                          // 提交表单
+                          form.submit();
+                          
+                          // 关闭 Popover
+                          if (currentPopover) {
+                            currentPopover.dispose();
+                            currentPopover = null;
+                          }
+                        } else {
+                          alert('请选择时间');
+                        }
+                      });
+                    }
+                    
+                    // 为"此刻"按钮绑定点击事件
+                    const nowBtn = footerDiv.querySelector('.js-popover-now');
+                    if (nowBtn) {
+                      nowBtn.addEventListener('click', function() {
+                        instance.setDate(new Date());
+                      });
+                    }
+                    
+                    // 为"取消"按钮绑定点击事件
+                    const cancelBtn = footerDiv.querySelector('.js-popover-cancel');
+                    if (cancelBtn) {
+                      cancelBtn.addEventListener('click', function() {
+                        if (currentPopover) {
+                          currentPopover.dispose();
+                          currentPopover = null;
+                        }
+                      });
+                    }
+                  }
+                });
+              }
+            }
+            trigger.removeEventListener('shown.bs.popover', shownHandler);
+          };
+          
+          trigger.addEventListener('shown.bs.popover', shownHandler);
+          
+          // 点击其他地方时关闭 Popover
+          setTimeout(function() {
+            document.addEventListener('click', function closePopoverHandler(event) {
+              const popoverElement = document.querySelector('.popover');
+              if (popoverElement && !trigger.contains(event.target) && !popoverElement.contains(event.target)) {
+                if (currentPopover) {
+                  currentPopover.hide();
+                  currentPopover = null;
+                }
+                document.removeEventListener('click', closePopoverHandler);
+              }
+            });
+          }, 100);
+        });
+      });
+
+      // ==================== 仪表盘总结功能 ====================
+      
+      // 从后端传递的 quick_ranges 数据
+      const quickRangesJson = '{{ quick_ranges_json | safe }}';
+      
+      // 在 DOMContentLoaded 中初始化自定义时段总结模态框
+      document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM加载完成，开始绑定事件...');
+        // ==================== 一键生成所有总结功能 ====================
+        document.querySelectorAll('.js-generate-all-btn').forEach(button => {
+          button.addEventListener('click', function() {
+            const day = this.getAttribute('data-day');  // 获取日期
+            console.log(`点击了一键生成按钮，日期: ${day}`);
+
+            const dayCard = this.closest('.card');
+            if (!dayCard) {
+              console.error('找不到对应日期的卡片。');
+              return;
+            }
+
+            // 遍历所有模板选项卡，提取模板ID
+            const templateButtons = dayCard.querySelectorAll('.nav-tabs .nav-link:not(#notes-tab-' + day + ')');
+            const templateIds = []; // 存储所有模板ID
+
+            templateButtons.forEach(tempBtn => {
+              const templateIdMatch = tempBtn.id.match(/summary-tab-.+-(\d+)/);
+              if (templateIdMatch && templateIdMatch[1]) {
+                const templateId = parseInt(templateIdMatch[1]);
+                templateIds.push(templateId);
+              }
+            });
+
+            if (templateIds.length === 0) {
+              alert('未找到可用的模板。');
+              return;
+            }
+
+            console.log(`将为以下模板生成总结: ${templateIds.join(', ')}`);
+
+            // 遍历每个模板ID，分别生成总结
+            templateIds.forEach(function(templateId) {
+              // 创建一个表单提交请求
+              const form = document.createElement('form');
+              form.method = 'POST';
+              form.action = '/generate-summary';  // 后端生成总结的 API
+
+              // 生成模板 ID、开始和结束日期字段
+              form.innerHTML = `
+                <input type="hidden" name="template_id" value="${templateId}">
+                <input type="hidden" name="start_date_str" value="${day}">
+                <input type="hidden" name="end_date_str" value="${day}">
+                <input type="hidden" name="summary_type" value="daily">
+              `;
+
+              document.body.appendChild(form);  // 把表单加入到页面中
+              form.submit();  // 提交表单，触发生成总结请求
+              console.log(`已提交模板 ${templateId} 的生成请求`);
+            });
+
+            // 提交所有请求后，强制刷新页面以显示新生成的总结
+            // 使用 setTimeout 确保所有请求有时间发出
+            setTimeout(() => {
+              window.location.reload();
+            }, 1500); // 增加延迟到 1500ms，确保所有请求被浏览器处理
+          });
+        });
+        
+        // 获取模态框相关的核心元素
+        const summaryModalEl = document.getElementById('summaryModal');
+        const generateBtn = document.getElementById('generate-summary-btn');
+        const datePickerEl = document.getElementById('summary-date-range-picker');
+        const templateSelectEl = document.getElementById('summary-template-select');
+        let flatpickrInstance = null;
+        
+        if (summaryModalEl) {
+          console.log('成功找到模态框元素。');
+          
+          // 监听模态框的"显示"事件，确保flatpickr在此时被正确初始化
+          summaryModalEl.addEventListener('show.bs.modal', function () {
+            console.log('模态框即将显示，开始初始化flatpickr...');
+            if (datePickerEl && !datePickerEl._flatpickr) { // 防止重复初始化
+              // 解析快捷选项数据
+              let quickRangesArray = [];
+              try {
+                quickRangesArray = JSON.parse(quickRangesJson);
+                console.log('解析快捷选项成功，共', quickRangesArray.length, '个选项');
+              } catch (e) {
+                console.error('解析快捷选项失败:', e);
+              }
+              
+              flatpickrInstance = flatpickr(datePickerEl, {
+                mode: 'range',
+                locale: 'zh',
+                dateFormat: 'Y-m-d',
+                onReady: function(selectedDates, dateStr, instance) {
+                  console.log('flatpickr onReady 钩子被触发，开始创建快捷按钮...');
+                  
+                  // 获取按钮容器
+                  const buttonsContainer = document.getElementById('quick-range-buttons-container');
+                  if (!buttonsContainer) {
+                    console.error('找不到快捷按钮容器 #quick-range-buttons-container');
+                    return;
+                  }
+                  
+                  // 清空容器内容，防止重复添加
+                  buttonsContainer.innerHTML = '';
+                  
+                  // 创建按钮组容器
+                  const btnGroup = document.createElement('div');
+                  btnGroup.className = 'btn-group btn-group-sm';
+                  btnGroup.setAttribute('role', 'group');
+                  btnGroup.style.display = 'flex';
+                  btnGroup.style.flexWrap = 'wrap';
+                  btnGroup.style.gap = '4px';
+                  
+                  // 遍历快捷选项，创建按钮
+                  if (quickRangesArray && quickRangesArray.length > 0) {
+                    quickRangesArray.forEach(function(item) {
+                      // 创建按钮元素
+                      const btn = document.createElement('button');
+                      btn.type = 'button';
+                      btn.className = 'btn btn-sm btn-outline-secondary';
+                      btn.textContent = item.text;
+                      
+                      // 为按钮添加点击事件
+                      btn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        
+                        console.log('点击快捷按钮:', item.text, '日期范围:', item.start, '至', item.end);
+                        
+                        // 将字符串日期转换为 Date 对象
+                        const startDate = new Date(item.start + 'T00:00:00');
+                        const endDate = new Date(item.end + 'T00:00:00');
+                        
+                        // 使用 flatpickr 实例设置日期范围，true 表示触发 onChange 事件
+                        instance.setDate([startDate, endDate], true);
+                        
+                        console.log('日期范围已更新:', item.start, '至', item.end);
+                      });
+                      
+                      // 将按钮添加到按钮组
+                      btnGroup.appendChild(btn);
+                    });
+                    
+                    // 将按钮组添加到容器
+                    buttonsContainer.appendChild(btnGroup);
+                    console.log('快捷按钮创建完成，共创建', quickRangesArray.length, '个按钮');
+                  } else {
+                    console.warn('没有可用的快捷选项数据');
+                  }
+                }
+              });
+              console.log('flatpickr 初始化成功！');
+            } else if (datePickerEl && datePickerEl._flatpickr) {
+              flatpickrInstance = datePickerEl._flatpickr;
+              console.log('flatpickr 已存在，使用现有实例。');
+            }
+          });
+          
+        } else {
+          console.error('错误：找不到ID为 "summaryModal" 的模态框！');
+        }
+        
+        if (generateBtn) {
+          console.log('成功找到"立即生成"按钮。');
+          
+          // 为生成表单绑定提交事件，在提交前更新隐藏字段
+          const generateForm = document.getElementById('generate-summary-form');
+          if (generateForm) {
+            generateForm.addEventListener('submit', function(e) {
+              // 重新获取 flatpickr 实例（以防万一）
+              if (!flatpickrInstance && datePickerEl && datePickerEl._flatpickr) {
+                flatpickrInstance = datePickerEl._flatpickr;
+              }
+              
+              if (!flatpickrInstance || !flatpickrInstance.selectedDates || flatpickrInstance.selectedDates.length < 2) {
+                alert('请先选择一个完整的日期范围！');
+                e.preventDefault();
+                return;
+              }
+              
+              const templateId = templateSelectEl ? templateSelectEl.value : null;
+              const selectedDates = flatpickrInstance.selectedDates;
+              const startDate = flatpickrInstance.formatDate(selectedDates[0], 'Y-m-d');
+              const endDate = flatpickrInstance.formatDate(selectedDates[1], 'Y-m-d');
+              
+              // 验证模板ID
+              if (!templateId) {
+                alert('请选择总结模板！');
+                e.preventDefault();
+                return;
+              }
+              
+              // 更新表单隐藏字段（表单会自动提交）
+              document.getElementById('form-template-id').value = templateId;
+              document.getElementById('form-start-date').value = startDate;
+              document.getElementById('form-end-date').value = endDate;
+            });
+          }
+          
+        } else {
+          console.error('错误：找不到ID为 "generate-summary-btn" 的按钮！');
+        }
+        
+        // ==================== 导出数据模态框 ====================
+        
+        // 获取导出模态框相关的核心元素
+        const exportModalEl = document.getElementById('exportModal');
+        const exportBtn = document.getElementById('export-data-btn');
+        const exportDatePickerEl = document.getElementById('export-date-range-picker');
+        const exportTemplateSelectEl = document.getElementById('export-template-select');
+        let exportFlatpickrInstance = null;
+        
+        if (exportModalEl) {
+          console.log('成功找到导出模态框元素。');
+          
+          // 监听导出模态框的"显示"事件，确保flatpickr在此时被正确初始化
+          exportModalEl.addEventListener('show.bs.modal', function () {
+            console.log('导出模态框即将显示，开始初始化flatpickr...');
+            if (exportDatePickerEl && !exportDatePickerEl._flatpickr) { // 防止重复初始化
+              // 解析快捷选项数据
+              let quickRangesArray = [];
+              try {
+                quickRangesArray = JSON.parse(quickRangesJson);
+                console.log('导出模态框：解析快捷选项成功，共', quickRangesArray.length, '个选项');
+              } catch (e) {
+                console.error('导出模态框：解析快捷选项失败:', e);
+              }
+              
+              exportFlatpickrInstance = flatpickr(exportDatePickerEl, {
+                mode: 'range',
+                locale: 'zh',
+                dateFormat: 'Y-m-d',
+                onReady: function(selectedDates, dateStr, instance) {
+                  console.log('导出模态框：flatpickr onReady 钩子被触发，开始创建快捷按钮...');
+                  
+                  // 获取按钮容器
+                  const buttonsContainer = document.getElementById('export-quick-range-buttons-container');
+                  if (!buttonsContainer) {
+                    console.error('找不到导出快捷按钮容器 #export-quick-range-buttons-container');
+                    return;
+                  }
+                  
+                  // 清空容器内容，防止重复添加
+                  buttonsContainer.innerHTML = '';
+                  
+                  // 创建按钮组容器
+                  const btnGroup = document.createElement('div');
+                  btnGroup.className = 'btn-group btn-group-sm';
+                  btnGroup.setAttribute('role', 'group');
+                  btnGroup.style.display = 'flex';
+                  btnGroup.style.flexWrap = 'wrap';
+                  btnGroup.style.gap = '4px';
+                  
+                  // 遍历快捷选项，创建按钮
+                  if (quickRangesArray && quickRangesArray.length > 0) {
+                    quickRangesArray.forEach(function(item) {
+                      // 创建按钮元素
+                      const btn = document.createElement('button');
+                      btn.type = 'button';
+                      btn.className = 'btn btn-sm btn-outline-secondary';
+                      btn.textContent = item.text;
+                      
+                      // 为按钮添加点击事件
+                      btn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        
+                        console.log('导出模态框：点击快捷按钮:', item.text, '日期范围:', item.start, '至', item.end);
+                        
+                        // 将字符串日期转换为 Date 对象
+                        const startDate = new Date(item.start + 'T00:00:00');
+                        const endDate = new Date(item.end + 'T00:00:00');
+                        
+                        // 使用 flatpickr 实例设置日期范围，true 表示触发 onChange 事件
+                        instance.setDate([startDate, endDate], true);
+                        
+                        console.log('导出模态框：日期范围已更新:', item.start, '至', item.end);
+                      });
+                      
+                      // 将按钮添加到按钮组
+                      btnGroup.appendChild(btn);
+                    });
+                    
+                    // 将按钮组添加到容器
+                    buttonsContainer.appendChild(btnGroup);
+                    console.log('导出模态框：快捷按钮创建完成，共创建', quickRangesArray.length, '个按钮');
+                  } else {
+                    console.warn('导出模态框：没有可用的快捷选项数据');
+                  }
+                }
+              });
+              console.log('导出模态框：flatpickr 初始化成功！');
+            } else if (exportDatePickerEl && exportDatePickerEl._flatpickr) {
+              exportFlatpickrInstance = exportDatePickerEl._flatpickr;
+              console.log('导出模态框：flatpickr 已存在，使用现有实例。');
+            }
+          });
+          
+        } else {
+          console.error('错误：找不到ID为 "exportModal" 的模态框！');
+        }
+        
+        if (exportBtn) {
+          console.log('成功找到"立即导出"按钮。');
+          
+          // 为导出按钮绑定点击事件
+          exportBtn.addEventListener('click', function() {
+            console.log('"立即导出"按钮被点击了！');
+            
+            // 重新获取 flatpickr 实例（以防万一）
+            if (!exportFlatpickrInstance && exportDatePickerEl && exportDatePickerEl._flatpickr) {
+              exportFlatpickrInstance = exportDatePickerEl._flatpickr;
+            }
+            
+            if (!exportFlatpickrInstance || !exportFlatpickrInstance.selectedDates || exportFlatpickrInstance.selectedDates.length < 2) {
+              alert('请先选择一个完整的日期范围！');
+              console.error('导出：日期范围不完整。');
+              return;
+            }
+            
+            const exportType = exportTemplateSelectEl ? exportTemplateSelectEl.value : null;
+            const selectedDates = exportFlatpickrInstance.selectedDates;
+            const startDate = exportFlatpickrInstance.formatDate(selectedDates[0], 'Y-m-d');
+            const endDate = exportFlatpickrInstance.formatDate(selectedDates[1], 'Y-m-d');
+            
+            console.log(`准备导出数据：导出类型=${exportType}, 开始=${startDate}, 结束=${endDate}`);
+            console.log('选择的日期数组:', selectedDates);
+            
+            // 验证导出类型
+            if (!exportType) {
+              alert('请选择导出类型！');
+              console.error('导出类型为空。');
+              return;
+            }
+            
+            // 创建表单并提交（导出会返回文件）
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/export-data';
+            
+            const exportTypeInput = document.createElement('input');
+            exportTypeInput.type = 'hidden';
+            exportTypeInput.name = 'export_type';
+            exportTypeInput.value = exportType;
+            
+            const startDateInput = document.createElement('input');
+            startDateInput.type = 'hidden';
+            startDateInput.name = 'start_date_str';
+            startDateInput.value = startDate;
+            
+            const endDateInput = document.createElement('input');
+            endDateInput.type = 'hidden';
+            endDateInput.name = 'end_date_str';
+            endDateInput.value = endDate;
+            
+            form.appendChild(exportTypeInput);
+            form.appendChild(startDateInput);
+            form.appendChild(endDateInput);
+            
+            document.body.appendChild(form);
+            form.submit();
+            
+            // 关闭模态框
+            if (exportModalEl) {
+              const modalInstance = bootstrap.Modal.getInstance(exportModalEl);
+              if (modalInstance) {
+                modalInstance.hide();
+              }
+            }
+          });
+          
+        } else {
+          console.error('错误：找不到ID为 "export-data-btn" 的按钮！');
+        }
+      });
+      
+      
+      
+      // ========================================================================
+      
+    </script>
+    
+    <!-- 自定义时段总结模态框 -->
+    <div class="modal fade" id="summaryModal" tabindex="-1" aria-labelledby="summaryModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="summaryModalLabel">自定义时段总结</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <!-- 模板选择下拉框 -->
+            <div class="mb-3">
+              <label for="summary-template-select" class="form-label">选择总结模板</label>
+              <select id="summary-template-select" class="form-select">
+                {% for template in templates %}
+                  <option value="{{ template.id }}">{{ template.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            
+            <!-- 日期范围选择器 -->
+            <div class="mb-3">
+              <label for="summary-date-range-picker" class="form-label">选择日期范围</label>
+              <input type="text" id="summary-date-range-picker" class="form-control" placeholder="选择开始日期和结束日期">
+            </div>
+            
+            <!-- 快捷日期范围按钮容器 -->
+            <div id="quick-range-buttons-container" class="mb-3"></div>
+            
+            <!-- 结果显示区域（已废弃，不再使用） -->
+            <div id="summary-result-area" style="display: none;"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+            <form action="/generate-summary" method="POST" id="generate-summary-form" style="display: inline;">
+              <input type="hidden" name="template_id" id="form-template-id" value="">
+              <input type="hidden" name="start_date_str" id="form-start-date" value="">
+              <input type="hidden" name="end_date_str" id="form-end-date" value="">
+              <input type="hidden" name="summary_type" value="advanced">
+              <button type="submit" class="btn btn-primary" id="generate-summary-btn">立即生成</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 导出数据模态框 -->
+    <div class="modal fade" id="exportModal" tabindex="-1" aria-labelledby="exportModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="exportModalLabel">导出数据</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <!-- 导出类型选择下拉框 -->
+            <div class="mb-3">
+              <label for="export-template-select" class="form-label">选择导出类型</label>
+              <select id="export-template-select" class="form-select">
+                <option value="raw">原始记录</option>
+                {% for template in templates %}
+                  <option value="{{ template.id }}">{{ template.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            
+            <!-- 日期范围选择器 -->
+            <div class="mb-3">
+              <label for="export-date-range-picker" class="form-label">选择日期范围</label>
+              <input type="text" id="export-date-range-picker" class="form-control" placeholder="选择开始日期和结束日期">
+            </div>
+            
+            <!-- 快捷日期范围按钮容器 -->
+            <div id="export-quick-range-buttons-container" class="mb-3"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+            <button type="button" class="btn btn-primary" id="export-data-btn">立即导出</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+  </html>
+
+
